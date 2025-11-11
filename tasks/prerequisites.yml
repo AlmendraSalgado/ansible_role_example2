@@ -1,0 +1,33 @@
+---
+# Tasks to ensure all the requisites are met to run this role
+- name: Ensure powershell is installed with chocolatey
+  # Content suggestion provided by Ansible Lightspeed
+  chocolatey.chocolatey.win_chocolatey:
+    name: powershell
+    state: present
+  register: _install_powershell
+
+- name: Reboot the host if PowerShell-Windows-Server feature requires it
+  # Content suggestion provided by Ansible Lightspeed
+  ansible.windows.win_reboot:
+  when:
+    - _install_powershell is changed
+
+- name: Ensure destination folder {{ mssql_package_dest }} exists
+  # Content suggestion provided by Ansible Lightspeed
+  ansible.windows.win_file:
+    path: "{{ mssql_package_dest }}"
+    state: directory
+
+- name: Copy package to install SQL server
+  # Content suggestion provided by Ansible Lightspeed
+  ansible.windows.win_copy:
+    src: "{{ mssql_package_file }}"
+    dest: "{{ mssql_package_dest }}"
+
+# - name: Get ssms package to manage SQL server
+#   # Content suggestion provided by Ansible Lightspeed
+#   ansible.windows.win_get_url:
+#     url: "{{ ssms_package_url }}"
+#     dest: "{{ ssms_package_dest }}"
+  
